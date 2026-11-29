@@ -226,7 +226,9 @@ UpcomingGamesTable_df = UpcomingGames_df.filter(
         )
 UpcomingGamesTable_df_sorted = UpcomingGamesTable_df.sort('proj_margin_abs', descending = True)
 Top25ProjMargins = UpcomingGamesTable_df_sorted.filter(
-    (pl.col('start_date') < (today_dt + timedelta(days = 3)))).head(25)
+    (pl.col('start_date') < (today_dt + timedelta(days = 3)))).head(25).sort(
+        'start_date', descending = False
+        )
 Top25ProjMargins.write_csv(os.path.join(
     os.getcwd(),
     "Data",
@@ -247,7 +249,7 @@ GamesTable_gt = (
     )
     .fmt_number(
         columns=["proj_margin_abs"],
-        decimals = 1
+        decimals = 2
     )
     .data_color(
         columns = ['proj_margin_abs'],
@@ -299,7 +301,7 @@ GamesTable_sorted_gt = (
     )
     .fmt_number(
         columns=["proj_margin_abs"],
-        decimals = 1
+        decimals = 2
     )
     .data_color(
         columns = ['proj_margin_abs'],
