@@ -196,10 +196,10 @@ def game_projections(home_team, away_team, neutral):
 
 def get_clean_lines(lines_json, games_df):
     ### converting lines object to a polars dataframe
-    Lines_df = pl.DataFrame(lines_json, strict = False)
+    Lines_df = pl.DataFrame(lines_json, strict = False, infer_schema_length = None)
     ### the column that contains the actual lines for the games is a column of lists of "structs" so I take all the items out of the structs and make them their own column, then pivot so that games with multiple spreads will have multiple columns for each spread provider
     Lines_df = Lines_df.explode('lines').unnest('lines')
-    ### pivoting so that each spread provider gets their own column, which I will then average since I don't gamble and thus have no clue whether one spread is going to be more reliable than another
+    ### pivoting so that each spread provider gets their own column, which I will then average
     Lines_df = Lines_df.pivot(
         values=["spread", "over_under"],
         index=["game_id", "season", "season_type", "start_date", "home_team_id", "home_team", "home_conference", "home_score", "away_team_id", "away_team", "away_conference", "away_score"], # game identifier

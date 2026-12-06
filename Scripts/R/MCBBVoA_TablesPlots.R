@@ -3,7 +3,7 @@
 ##### loading packages, reading in data #####
 library(pacman)
 # fmt: skip
-p_load(tidyverse, gt, gtExtras, here, webshot2, data.table, dtplyr, RColorBrewer, arrow)
+p_load(tidyverse, gt, gtExtras, here, webshot2, data.table, dtplyr, RColorBrewer, arrow, ggimage)
 
 year <- as.integer(format(Sys.Date(), "%Y"))
 month <- as.integer(format(Sys.Date(), "%m"))
@@ -189,13 +189,13 @@ VoATable_gt |>
 
 if (as.integer(voa_num) >= 4) {
   ### reading in all the VoAs and binding them together to make plots tracking ratings by conference
-  for (i in 1:as.integer(voa_num)) {
-    if (as.integer(voa_num) == 0) {
+  for (i in 0:as.integer(voa_num)) {
+    if (as.integer(i) == 0) {
       ### reading in the first VoA, to be row-bound to the other VoA releases during the rest of the for loop
       VoARatingsRanks <- read_parquet(here(
         "Data",
         paste0("VoA", cbb_season),
-        paste0("MCBBVoA", cbb_season, "VoA", voa_num, ".parquet")
+        paste0("MCBBVoA", cbb_season, "VoA", i, ".parquet")
       )) |>
         arrange(desc(OvrlVoA_MeanRating)) |>
         select(
@@ -211,7 +211,7 @@ if (as.integer(voa_num) >= 4) {
       temp_voa <- read_parquet(here(
         "Data",
         paste0("VoA", cbb_season),
-        paste0("MCBBVoA", cbb_season, "VoA", voa_num, ".parquet")
+        paste0("MCBBVoA", cbb_season, "VoA", i, ".parquet")
       )) |>
         arrange(desc(OvrlVoA_MeanRating)) |>
         select(
@@ -229,12 +229,16 @@ if (as.integer(voa_num) >= 4) {
   }
 
   ### making charts, ratings and ranks charts for each conference
-  for (i in unique(VoARatingsRanks$conference)) {
+  for (temp_conf in unique(VoARatingsRanks$conference)) {
     ### shortening conference names so they don't have spaces
-    conference_filename <- str_replace_all(i, pattern = " ", replacement = "")
+    conference_filename <- str_replace_all(
+      temp_conf,
+      pattern = " ",
+      replacement = ""
+    )
     ### filtering VoA Ratings and Ranks by conference
     ConferenceVoA <- VoARatingsRanks |>
-      filter(conference == i)
+      filter(conference == temp_conf)
 
     ### charting VoA_Rating and VoA_Ranking for each week from week 2 on
     VoA_Rating_Chart <- ggplot(
@@ -251,8 +255,8 @@ if (as.integer(voa_num) >= 4) {
         caption = "chart by @gshelor, data from collegebasketballdata.com API via cfbfastR"
       ) +
       ggtitle(paste(
-        conference,
-        "Vortex of Accuracy Overall Ratings by VoA Release"
+        temp_conf,
+        "Vortex of Accuracy Overall Ratings"
       )) +
       expand_limits(
         y = c(
@@ -301,7 +305,10 @@ if (as.integer(voa_num) >= 4) {
       labs(
         caption = "chart by @gshelor, data from collegebasketballdata.com API via cbbd python library"
       ) +
-      ggtitle("UAC Vortex of Accuracy Rankings by Week") +
+      ggtitle(paste(
+        temp_conf,
+        "Vortex of Accuracy Overall Rankings"
+      )) +
       expand_limits(y = c(0, 365)) +
       scale_y_continuous(breaks = c(0, 50, 100, 150, 200, 250, 300, 350, 400)) +
       scale_y_reverse() +

@@ -142,3 +142,69 @@ OffVoA_MedianRatings = np.median(OffVoARatings, axis = 0)
 OffVoA_upper = np.percentile(OffVoARatings, 97.5, axis = 0)
 OffVoA_lower = np.percentile(OffVoARatings, 2.5, axis = 0)
 OffVoA_StDev = np.std(OffVoARatings, axis = 0)
+
+
+
+Lines_json = linesapi_instance.get_lines(start_date_range = VoAGames['start_date'].max(), end_date_range = GamePreds['start_date'].max())
+
+poopypants = pl.DataFrame(Lines_json, strict = False, infer_schema_length = None)
+
+poopypants_pd = pd.DataFrame(Lines_json)
+poopypants_pl = pl.DataFrame(poopypants_pd., strict = False, infer_schema_length = None)
+
+
+
+def unpack_cell(cell):
+  # Handle real Python 2-tuples or 2-element lists
+  if isinstance(cell, (tuple, list)) and len(cell) == 2:
+    return cell[0], cell[1]
+  # Handle stringified tuples like "('season', 2026)"
+  if isinstance(cell, str):
+    stripped = cell.strip()
+    if stripped.startswith("(") and stripped.endswith(")"):
+      try:
+        parsed = ast.literal_eval(stripped)
+        if isinstance(parsed, (tuple, list)) and len(parsed) == 2:
+          return parsed[0], parsed[1]
+      except (ValueError, SyntaxError):
+        pass
+  return None, cell
+
+
+def pandas_pairs_to_polars(pdf: pd.DataFrame) -> pl.DataFrame:
+  columns = {}
+
+  for col_idx, pd_col in enumerate(pdf.columns):
+    col_values = []
+    detected_name = None
+
+    for cell in pdf[pd_col]:
+      name, val = unpack_cell(cell)
+      if detected_name is None and name is not None:
+        detected_name = str(name)
+      col_values.append(val)
+
+    final_name = detected_name or str(pd_col) or f"col_{col_idx}"
+    # If a column name already exists, suffix it so data is not overwritten
+    if final_name in columns:
+      final_name = f"{final_name}_{col_idx}"
+    columns[final_name] = col_values
+
+  return pl.DataFrame(columns, strict=False)
+
+poopypants_pl = pandas_pairs_to_polars(poopypants_pd).with_columns(
+    pl.col("season_type").cast(pl.String, strict=False),
+    pl.col('lines').cast(pl.Struct)
+)
+
+Lines_df = poopypants_pl.explode('lines').unnest('lines')
+# sample = Lines_json[0]
+# for name, value in sample:
+#   print(f"{name}: type={type(value)}")
+
+# strings = ["" if item is None else str(item) for item in Lines_json]
+# df = pl.DataFrame({"value": strings}, schema={"value": pl.Struct})
+
+# poopypants = df.unnest()
+# poopypants = df['value']
+# poopypants_pl = pl.DataFrame(poopypants.explode())

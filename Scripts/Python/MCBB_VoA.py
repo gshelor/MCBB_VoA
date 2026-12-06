@@ -446,7 +446,7 @@ elif today_dt.month == 11 and today_dt.day <= 15:
         weighted_adjdef_rebounds_defensive = (pl.col("adjdef_rebounds_defensive") * CY_weight) + (pl.col("adjdef_rebounds_defensive_PY2") * PY2_weight) + (pl.col("adjdef_rebounds_defensive_PY1") * PY1_weight),
         weighted_adjdef_opp_turnovers_total = (pl.col("adjdef_opp_turnovers_total") * CY_weight) + (pl.col("adjdef_opp_turnovers_total_PY2") * PY2_weight) + (pl.col("adjdef_opp_turnovers_total_PY1") * PY1_weight)
     )
-elif (today_dt.month == 11 and today_dt.day > 15) or (today_dt == 12):
+elif (today_dt.month == 11 and today_dt.day > 15) or (today_dt.month == 12):
     ##### pre-January VoA weighted variables #####
     ### PY1 included still
     VoAStats = VoAStats.with_columns(
