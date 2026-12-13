@@ -39,13 +39,14 @@ VoP_df = pl.read_parquet(os.path.join(os.getcwd(), 'Data', 'VoA' + str(cbb_seaso
 
 ### filtering VoP so only top 25 most likely projected wins are included out of future games
 NewBets_df = VoP_df.filter(
-    pl.col('start_date') > today_dt).sort(
-        pl.col('win_prob'), descending = True
-    ).head(25).sort(
-        pl.col('start_date'), descending = False
-    ).select(
-        ['start_date', 'home_team', 'home_rating', 'away_team', 'away_rating', 'proj_margin', 'proj_winner', 'win_prob']
-        )
+    pl.col('start_date') > today_dt).filter(
+        (pl.col('start_date') < (today_dt + timedelta(days = 2)))).sort(
+            pl.col('win_prob'), descending = True
+            ).head(25).sort(
+                pl.col('start_date'), descending = False
+                ).select(
+                    ['start_date', 'home_team', 'home_rating', 'away_team', 'away_rating', 'proj_margin', 'proj_winner', 'win_prob']
+                    )
     
 NewBets_df.write_csv(os.path.join(
     os.getcwd(),

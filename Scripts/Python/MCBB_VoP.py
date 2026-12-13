@@ -205,7 +205,7 @@ CBBDSubmission_df = UpcomingGames_df.select(['id', 'home_team', 'away_team', 'pr
 
 ##### Saving Projections #####
 ### the upcoming games_df will contain multiple background info columns in case I want to go back and know more about the games later, the cbbd df only contains the columns necessary for aligning with the submission protocol for the CBBD pickem contest
-### binding upcoming games to prior preds before saving, taking most recent projection in case of duplicate game entries
+### binding upcoming games to prior preds before saving, using .last() to take most recent projection in case of duplicate game entries
 if int(voa_num) > 0:
     UpcomingGames_df = pl.concat([PriorPreds, UpcomingGames_df], how = 'diagonal').group_by("id").last()
 else:
@@ -226,7 +226,7 @@ UpcomingGamesTable_df = UpcomingGames_df.filter(
         )
 UpcomingGamesTable_df_sorted = UpcomingGamesTable_df.sort('proj_margin_abs', descending = True)
 Top25ProjMargins = UpcomingGamesTable_df_sorted.filter(
-    (pl.col('start_date') < (today_dt + timedelta(days = 3)))).head(25).sort(
+    (pl.col('start_date') < (today_dt + timedelta(days = 2)))).head(25).sort(
         'start_date', descending = False
         ).select(
         ['start_date', 'home_team', 'home_rating', 'away_team', 'away_rating', 'proj_winner', 'proj_margin_abs', 'win_prob']
