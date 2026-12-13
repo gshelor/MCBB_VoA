@@ -43,7 +43,9 @@ NewBets_df = VoP_df.filter(
         pl.col('win_prob'), descending = True
     ).head(25).sort(
         pl.col('start_date'), descending = False
-    )
+    ).select(
+        ['start_date', 'home_team', 'home_rating', 'away_team', 'away_rating', 'proj_margin', 'proj_winner', 'win_prob']
+        )
     
 NewBets_df.write_csv(os.path.join(
     os.getcwd(),

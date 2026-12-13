@@ -177,13 +177,12 @@ VoATable_gt <- VoAStats_gt |>
 
 ### displaying and saving table
 VoATable_gt
-VoATable_gt |>
-  gtsave(
-    paste0("MCBBVoA", cbb_season, "VoA", voa_num, ".png"),
-    expand = 5,
-    path = here("Outputs", paste0("VoA", cbb_season))
-  )
-
+# VoATable_gt |>
+#   gtsave(
+#     paste0("MCBBVoA", cbb_season, "VoA", voa_num, ".png"),
+#     expand = 5,
+#     path = here("Outputs", paste0("VoA", cbb_season))
+#   )
 
 ##### Tracking Ratings Charts for Each Conference #####
 
@@ -197,7 +196,7 @@ if (as.integer(voa_num) >= 4) {
         paste0("VoA", cbb_season),
         paste0("MCBBVoA", cbb_season, "VoA", i, ".parquet")
       )) |>
-        arrange(desc(OvrlVoA_MeanRating)) |>
+        arrange(voa_iter) |>
         select(
           voa_iter,
           team,
@@ -213,7 +212,7 @@ if (as.integer(voa_num) >= 4) {
         paste0("VoA", cbb_season),
         paste0("MCBBVoA", cbb_season, "VoA", i, ".parquet")
       )) |>
-        arrange(desc(OvrlVoA_MeanRating)) |>
+        arrange(voa_iter) |>
         select(
           voa_iter,
           team,

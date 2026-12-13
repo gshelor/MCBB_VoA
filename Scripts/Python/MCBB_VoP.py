@@ -228,6 +228,8 @@ UpcomingGamesTable_df_sorted = UpcomingGamesTable_df.sort('proj_margin_abs', des
 Top25ProjMargins = UpcomingGamesTable_df_sorted.filter(
     (pl.col('start_date') < (today_dt + timedelta(days = 3)))).head(25).sort(
         'start_date', descending = False
+        ).select(
+        ['start_date', 'home_team', 'home_rating', 'away_team', 'away_rating', 'proj_winner', 'proj_margin_abs', 'win_prob']
         )
 Top25ProjMargins.write_csv(os.path.join(
     os.getcwd(),
