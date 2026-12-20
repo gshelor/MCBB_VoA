@@ -52,5 +52,5 @@ NewBets_df.write_csv(os.path.join(
     os.getcwd(),
     "Data",
     "Bets",
-    "MCBBTop25ProjGames.csv"
+    "MCBBBets.csv"
     ))
